@@ -1,4 +1,6 @@
 class Campaign < ApplicationRecord
+  attr_accessor :recipient_list
+
   has_many :campaign_recipients, dependent: :destroy
   has_many :contacts, through: :campaign_recipients
 

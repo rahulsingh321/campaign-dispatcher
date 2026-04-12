@@ -1,0 +1,73 @@
+<% content_for :title, "Campaign Dashboard" %>
+
+<div class="w-full max-w-5xl space-y-8">
+  <section class="space-y-2">
+    <p class="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">Campaign Dispatcher</p>
+    <h1 class="text-3xl font-semibold text-slate-900">Create a feedback campaign</h1>
+    <p class="max-w-2xl text-sm text-slate-600">
+      Add one recipient per line using <span class="font-medium text-slate-800">Name,email@example.com</span>.
+    </p>
+  </section>
+
+  <% if @campaign.errors.any? %>
+    <section class="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+      <h2 class="font-semibold text-rose-900">We could not create the campaign</h2>
+      <ul class="mt-2 space-y-1">
+        <% @campaign.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <section class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+    <%= form_with model: @campaign, url: campaigns_path, class: "space-y-5" do |form| %>
+      <div class="space-y-2">
+        <%= form.label :title, class: "text-sm font-medium text-slate-800" %>
+        <%= form.text_field :title,
+          class: "w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200" %>
+      </div>
+
+      <div class="space-y-2">
+        <%= form.label :recipient_list, "Recipients", class: "text-sm font-medium text-slate-800" %>
+        <%= form.text_area :recipient_list,
+          rows: 8,
+          class: "w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200",
+          placeholder: "Jane Doe,jane@example.com\nJohn Smith,john@example.com" %>
+        <p class="text-xs text-slate-500">Blank lines are ignored. Existing contacts are reused by normalized email.</p>
+      </div>
+
+      <%= form.submit "Create campaign",
+        class: "inline-flex items-center rounded-full bg-slate-900 px-5 py-3 text-sm font-medium text-white transition hover:bg-slate-700" %>
+    <% end %>
+  </section>
+
+  <section class="space-y-3">
+    <div class="flex items-center justify-between">
+      <h2 class="text-lg font-semibold text-slate-900">Recent campaigns</h2>
+      <span class="text-sm text-slate-500"><%= pluralize(@campaigns.size, "campaign") %></span>
+    </div>
+
+    <% if @campaigns.any? %>
+      <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+        <ul class="divide-y divide-slate-200">
+          <% @campaigns.each do |campaign| %>
+            <li class="flex items-center justify-between px-5 py-4">
+              <div>
+                <p class="font-medium text-slate-900"><%= link_to campaign.title, campaign_path(campaign), class: "hover:text-slate-600" %></p>
+                <p class="text-sm text-slate-500">
+                  <%= pluralize(campaign.total_recipients_count, "recipient") %> • <%= campaign.status.humanize %>
+                </p>
+              </div>
+              <%= link_to "View", campaign_path(campaign), class: "text-sm font-medium text-slate-700 hover:text-slate-900" %>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    <% else %>
+      <div class="rounded-3xl border border-dashed border-slate-300 bg-slate-50 px-5 py-8 text-sm text-slate-500">
+        No campaigns yet. Create your first one above.
+      </div>
+    <% end %>
+  </section>
+</div>

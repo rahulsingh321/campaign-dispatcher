@@ -1,0 +1,83 @@
+require "rails_helper"
+
+RSpec.describe "Campaigns", type: :request do
+  describe "GET /" do
+    it "renders the dashboard" do
+      get root_path
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Create a feedback campaign")
+    end
+  end
+
+  describe "POST /campaigns" do
+    it "creates a campaign with queued recipients" do
+      expect do
+        post campaigns_path, params: {
+          campaign: {
+            title: "Spring feedback round",
+            recipient_list: "Jane Doe,jane@example.com\nJohn Smith,john@example.com"
+          }
+        }
+      end.to change(Campaign, :count).by(1)
+        .and change(Contact, :count).by(2)
+        .and change(CampaignRecipient, :count).by(2)
+
+      campaign = Campaign.last
+
+      expect(response).to redirect_to(campaign_path(campaign))
+
+      follow_redirect!
+
+      expect(response.body).to include("Spring feedback round")
+      expect(campaign.campaign_recipients.map(&:status)).to all(eq("queued"))
+      expect(campaign.contacts.order(:email).pluck(:email)).to eq(%w[jane@example.com john@example.com])
+    end
+
+    it "reuses an existing contact by email" do
+      existing_contact = create(:contact, name: "Existing Contact", email: "jane@example.com")
+
+      expect do
+        post campaigns_path, params: {
+          campaign: {
+            title: "Existing contact campaign",
+            recipient_list: "Jane Changed,jane@example.com\nJohn Smith,john@example.com"
+          }
+        }
+      end.to change(Campaign, :count).by(1)
+        .and change(Contact, :count).by(1)
+        .and change(CampaignRecipient, :count).by(2)
+
+      expect(existing_contact.reload.name).to eq("Existing Contact")
+    end
+
+    it "renders validation errors for invalid recipient input" do
+      expect do
+        post campaigns_path, params: {
+          campaign: {
+            title: "Broken campaign",
+            recipient_list: "Jane Doe\nJohn Smith,not-an-email"
+          }
+        }
+      end.not_to change(Campaign, :count)
+
+      expect(response).to have_http_status(422)
+      expect(response.body).to include("Recipient list Line 1 must use the format Name,email@example.com")
+      expect(response.body).to include("Recipient list Line 2 email is invalid")
+    end
+  end
+
+  describe "GET /campaigns/:id" do
+    it "shows the created campaign and its recipients" do
+      campaign = create(:campaign, title: "Autumn campaign")
+      create(:campaign_recipient, campaign:, contact: create(:contact, name: "Jamie Doe", email: "jamie@example.com"))
+
+      get campaign_path(campaign)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Autumn campaign")
+      expect(response.body).to include("Jamie Doe")
+      expect(response.body).to include("jamie@example.com")
+    end
+  end
+end
