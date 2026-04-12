@@ -1,0 +1,13 @@
+<li id="<%= dom_id(campaign_recipient) %>" class="grid gap-4 px-6 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+  <div class="min-w-0">
+    <p class="truncate font-semibold text-slate-900"><%= campaign_recipient.name %></p>
+    <p class="mt-1 truncate text-sm text-slate-500"><%= campaign_recipient.email %></p>
+  </div>
+
+  <div class="flex items-center justify-between gap-3 sm:justify-end">
+    <p class="text-xs font-medium uppercase tracking-[0.18em] text-slate-400">
+      Added <%= time_ago_in_words(campaign_recipient.created_at) %> ago
+    </p>
+    <span class="<%= campaign_recipient_status_badge_class(campaign_recipient.status) %>"><%= campaign_recipient.status %></span>
+  </div>
+</li>

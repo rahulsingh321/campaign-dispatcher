@@ -6,7 +6,7 @@ RSpec.describe "Campaigns", type: :request do
       get root_path
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Create a feedback campaign")
+      expect(response.body).to include("Launch a review request campaign in one clean pass.")
     end
   end
 
@@ -29,7 +29,9 @@ RSpec.describe "Campaigns", type: :request do
 
       follow_redirect!
 
+      expect(response.body).to include("Campaign created successfully.")
       expect(response.body).to include("Spring feedback round")
+      expect(response.body).to include(%(id="#{ActionView::RecordIdentifier.dom_id(campaign, :progress)}"))
       expect(campaign.campaign_recipients.map(&:status)).to all(eq("queued"))
       expect(campaign.contacts.order(:email).pluck(:email)).to eq(%w[jane@example.com john@example.com])
     end
@@ -78,6 +80,8 @@ RSpec.describe "Campaigns", type: :request do
       expect(response.body).to include("Autumn campaign")
       expect(response.body).to include("Jamie Doe")
       expect(response.body).to include("jamie@example.com")
+      expect(response.body).to include(%(id="#{ActionView::RecordIdentifier.dom_id(campaign, :progress)}"))
+      expect(response.body).to include(%(id="#{ActionView::RecordIdentifier.dom_id(campaign.campaign_recipients.first)}"))
     end
   end
 end

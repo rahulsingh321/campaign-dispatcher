@@ -1,0 +1,46 @@
+<section id="<%= dom_id(campaign, :progress) %>" class="overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-sm">
+  <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 px-6 py-5">
+    <div class="space-y-1">
+      <p class="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Campaign Progress</p>
+      <h2 class="text-xl font-semibold text-slate-950"><%= campaign.title %></h2>
+      <p class="text-sm text-slate-500">
+        <%= campaign.processed_recipients_count %> of <%= campaign.total_recipients_count %> recipients processed
+      </p>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <span class="<%= campaign_status_badge_class(campaign.status) %>"><%= campaign.status %></span>
+      <div class="rounded-full bg-slate-100 px-3 py-2 text-sm font-semibold text-slate-700">
+        <%= campaign.progress_percentage %>%
+      </div>
+    </div>
+  </div>
+
+  <div class="space-y-6 px-6 py-5">
+    <div>
+      <div class="h-3 overflow-hidden rounded-full bg-slate-100">
+        <div class="h-full rounded-full bg-gradient-to-r from-sky-500 via-cyan-500 to-emerald-500 transition-all duration-300" style="width: <%= campaign.progress_percentage %>%"></div>
+      </div>
+      <div class="mt-3 flex items-center justify-between text-xs font-medium uppercase tracking-[0.18em] text-slate-500">
+        <span>Queued <%= campaign.queued_recipients_count %></span>
+        <span>Sent <%= campaign.sent_recipients_count %></span>
+        <span>Failed <%= campaign.failed_recipients_count %></span>
+      </div>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div class="rounded-2xl bg-slate-50 px-4 py-4">
+        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Total</p>
+        <p class="mt-2 text-3xl font-semibold text-slate-950"><%= campaign.total_recipients_count %></p>
+      </div>
+      <div class="rounded-2xl bg-emerald-50 px-4 py-4">
+        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">Delivered</p>
+        <p class="mt-2 text-3xl font-semibold text-emerald-900"><%= campaign.sent_recipients_count %></p>
+      </div>
+      <div class="rounded-2xl bg-rose-50 px-4 py-4">
+        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-rose-700">Failed</p>
+        <p class="mt-2 text-3xl font-semibold text-rose-900"><%= campaign.failed_recipients_count %></p>
+      </div>
+    </div>
+  </div>
+</section>

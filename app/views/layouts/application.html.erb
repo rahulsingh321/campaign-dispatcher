@@ -4,6 +4,7 @@
     <title><%= content_for(:title) || "Campaign Dispatcher" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#f8fafc">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
@@ -18,9 +19,25 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
-    <main class="container mx-auto mt-28 px-5 flex">
-      <%= yield %>
-    </main>
+  <body class="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(148,163,184,0.18),_transparent_35%),linear-gradient(180deg,_#f8fafc_0%,_#eef2ff_100%)] text-slate-900 antialiased">
+    <div class="min-h-screen px-4 py-10 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-6xl">
+        <header class="mb-8 flex items-center justify-between gap-4">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-[0.3em] text-slate-500">Review Ops</p>
+            <h1 class="mt-2 text-2xl font-semibold text-slate-950">Campaign Dispatcher</h1>
+          </div>
+          <div class="rounded-full border border-white/60 bg-white/70 px-4 py-2 text-xs font-medium text-slate-500 shadow-sm backdrop-blur">
+            Rails 7 • Hotwire • Sidekiq
+          </div>
+        </header>
+
+        <%= render "shared/flash" %>
+
+        <main>
+          <%= yield %>
+        </main>
+      </div>
+    </div>
   </body>
 </html>
