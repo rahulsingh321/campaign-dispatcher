@@ -98,6 +98,7 @@ jobs:
         run: |
           cp config/database.yml.example config/database.yml
           bin/rails db:create
+          bin/rails tailwindcss:build
           bundle exec rspec
           bin/rails test
           bin/rails test:system
