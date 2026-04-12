@@ -80,6 +80,7 @@ RSpec.describe "Campaigns", type: :request do
       expect(response.body).to include("Autumn campaign")
       expect(response.body).to include("Jamie Doe")
       expect(response.body).to include("jamie@example.com")
+      expect(response.body).to include("Back to campaigns")
       expect(response.body).to include("Send campaign")
       expect(response.body).to include(%(id="#{ActionView::RecordIdentifier.dom_id(campaign, :progress)}"))
       expect(response.body).to include(%(id="#{ActionView::RecordIdentifier.dom_id(campaign.campaign_recipients.first)}"))
