@@ -48,6 +48,8 @@ Rails.application.configure do
   config.action_mailer.default_url_options = { host: "www.example.com" }
 
   config.active_job.queue_adapter = :test
+  config.turbo.test_connect_after_actions << :click_button
+  config.turbo.test_connect_after_actions << :click_on
 
   # Print deprecation notices to the stderr.
   config.active_support.deprecation = :stderr
