@@ -3,6 +3,9 @@ require "rails_helper"
 RSpec.describe "Campaign dispatch live updates", type: :system, js: true do
   around do |example|
     original_queue_adapter = ActiveJob::Base.queue_adapter
+
+    # The job is enqueued from the app server thread, so inline execution keeps
+    # the Turbo-driven assertions deterministic within the system example.
     ActiveJob::Base.queue_adapter = :inline
 
     example.run
