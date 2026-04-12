@@ -37,6 +37,8 @@ rescue ActiveRecord::PendingMigrationError => e
   abort e.to_s.strip
 end
 RSpec.configure do |config|
+  config.include FactoryBot::Syntax::Methods
+
   if Rails.root.join("db/schema.rb").exist? || Rails.root.join("db/structure.sql").exist?
     # Remove this line if you're not using ActiveRecord or ActiveRecord fixtures
     config.fixture_paths = [
