@@ -59,5 +59,18 @@ RSpec.describe DispatchCampaignJob, type: :job do
 
       expect(processed_recipient_ids).to eq([ queued_recipient.id ])
     end
+
+    it "completes a processing campaign with no queued recipients on retry" do
+      campaign = create(:campaign, status: :processing)
+      create(:campaign_recipient, campaign:, status: :sent)
+      create(:campaign_recipient, campaign:, status: :failed)
+
+      allow(Campaigns::DeliverySimulation).to receive(:call)
+
+      described_class.perform_now(campaign)
+
+      expect(campaign.reload).to be_completed
+      expect(Campaigns::DeliverySimulation).not_to have_received(:call)
+    end
   end
 end

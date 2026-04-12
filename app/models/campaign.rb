@@ -33,4 +33,8 @@ class Campaign < ApplicationRecord
 
     ((processed_recipients_count.to_f / total_recipients_count) * 100).round
   end
+
+  def dispatchable?
+    pending? && campaign_recipients.queued.exists?
+  end
 end

@@ -1,7 +1,9 @@
 Rails.application.routes.draw do
   root "campaigns#index"
 
-  resources :campaigns, only: [ :index, :create, :show ]
+  resources :campaigns, only: [ :index, :create, :show ] do
+    post "dispatch", on: :member, to: "campaigns#start_dispatch", as: :dispatch
+  end
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

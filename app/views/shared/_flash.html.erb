@@ -1,9 +1,7 @@
-<% if flash.any? %>
-  <div class="mb-6 space-y-3" id="flash_messages">
-    <% flash.each do |type, message| %>
-      <div class="<%= flash_container_class(type) %> rounded-2xl border px-4 py-3 text-sm font-medium shadow-sm">
-        <%= message %>
-      </div>
-    <% end %>
-  </div>
-<% end %>
+<div class="mb-6 space-y-3" id="flash_messages">
+  <% flash.each do |type, message| %>
+    <div class="<%= flash_container_class(type) %> rounded-2xl border px-4 py-3 text-sm font-medium shadow-sm">
+      <%= message %>
+    </div>
+  <% end %>
+</div>

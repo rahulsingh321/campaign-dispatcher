@@ -37,7 +37,13 @@ rescue ActiveRecord::PendingMigrationError => e
   abort e.to_s.strip
 end
 RSpec.configure do |config|
+  config.include ActiveJob::TestHelper
   config.include FactoryBot::Syntax::Methods
+
+  config.before do
+    clear_enqueued_jobs
+    clear_performed_jobs
+  end
 
   if Rails.root.join("db/schema.rb").exist? || Rails.root.join("db/structure.sql").exist?
     # Remove this line if you're not using ActiveRecord or ActiveRecord fixtures

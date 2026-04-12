@@ -63,7 +63,7 @@ RSpec.describe "Campaigns", type: :request do
         }
       end.not_to change(Campaign, :count)
 
-      expect(response).to have_http_status(422)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("Recipient list Line 1 must use the format Name,email@example.com")
       expect(response.body).to include("Recipient list Line 2 email is invalid")
     end
@@ -80,8 +80,70 @@ RSpec.describe "Campaigns", type: :request do
       expect(response.body).to include("Autumn campaign")
       expect(response.body).to include("Jamie Doe")
       expect(response.body).to include("jamie@example.com")
+      expect(response.body).to include("Send campaign")
       expect(response.body).to include(%(id="#{ActionView::RecordIdentifier.dom_id(campaign, :progress)}"))
       expect(response.body).to include(%(id="#{ActionView::RecordIdentifier.dom_id(campaign.campaign_recipients.first)}"))
+      expect(response.body).to include("turbo-cable-stream-source")
+    end
+  end
+
+  describe "POST /campaigns/:id/dispatch" do
+    it "marks the campaign as processing and enqueues dispatch" do
+      campaign = create(:campaign)
+      create(:campaign_recipient, campaign:)
+
+      expect do
+        post dispatch_campaign_path(campaign)
+      end.to have_enqueued_job(DispatchCampaignJob).with(campaign)
+
+      expect(response).to redirect_to(campaign_path(campaign))
+      expect(campaign.reload).to be_processing
+
+      follow_redirect!
+
+      expect(response.body).to include("Campaign dispatch started.")
+      expect(response.body).to include("Sending in progress")
+    end
+
+    it "responds with turbo streams so the show page stays subscribed" do
+      campaign = create(:campaign)
+      create(:campaign_recipient, campaign:)
+
+      post dispatch_campaign_path(campaign), headers: { "ACCEPT" => Mime[:turbo_stream].to_s }
+
+      expect(response).to have_http_status(:ok)
+      expect(response.media_type).to eq(Mime[:turbo_stream].to_s)
+      expect(response.body).to include(%(target="flash_messages"))
+      expect(response.body).to include(%(target="#{ActionView::RecordIdentifier.dom_id(campaign, :progress)}"))
+      expect(response.body).to include("Campaign dispatch started.")
+      expect(campaign.reload).to be_processing
+    end
+
+    it "does not enqueue a campaign that has already started" do
+      campaign = create(:campaign, status: :processing)
+      create(:campaign_recipient, campaign:)
+
+      expect do
+        post dispatch_campaign_path(campaign)
+      end.not_to have_enqueued_job(DispatchCampaignJob)
+
+      expect(response).to redirect_to(campaign_path(campaign))
+      expect(campaign.reload).to be_processing
+
+      follow_redirect!
+
+      expect(response.body).to include("Campaign has already been sent or is currently sending.")
+    end
+
+    it "returns an unprocessable turbo stream response when already started" do
+      campaign = create(:campaign, status: :processing)
+      create(:campaign_recipient, campaign:)
+
+      post dispatch_campaign_path(campaign), headers: { "ACCEPT" => Mime[:turbo_stream].to_s }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.media_type).to eq(Mime[:turbo_stream].to_s)
+      expect(response.body).to include("Campaign has already been sent or is currently sending.")
     end
   end
 end
