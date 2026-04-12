@@ -56,7 +56,19 @@ jobs:
   test:
     runs-on: ubuntu-latest
 
-    # services:
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     #  redis:
     #    image: redis
     #    ports:
@@ -78,8 +90,14 @@ jobs:
       - name: Run tests
         env:
           RAILS_ENV: test
+          POSTGRES_HOST: localhost
+          POSTGRES_PORT: 5432
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
           # REDIS_URL: redis://localhost:6379/0
         run: |
+          cp config/database.yml.example config/database.yml
+          bin/rails db:create
           bundle exec rspec
           bin/rails test
           bin/rails test:system

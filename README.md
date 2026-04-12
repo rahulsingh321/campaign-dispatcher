@@ -5,6 +5,7 @@
 Install dependencies and prepare the database:
 
 ```bash
+cp config/database.yml.example config/database.yml
 bundle install
 bin/setup
 ```
