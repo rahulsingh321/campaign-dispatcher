@@ -59,5 +59,5 @@ group :test do
   gem "selenium-webdriver"
 end
 
-gem "sidekiq", "~> 8.1.2"
+gem "sidekiq", "~> 8.1.5"
 gem "tailwindcss-rails", "~> 4.4.0"
